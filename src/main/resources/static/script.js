@@ -1,4 +1,4 @@
-const API = "http://localhost:8080/students";
+const API = "https://new-student-management-system.onrender.com";
 
 // Load students on page load
 window.onload = getStudents;
