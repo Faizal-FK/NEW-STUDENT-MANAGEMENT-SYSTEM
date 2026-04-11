@@ -1,52 +1,41 @@
-const API = "https://new-student-management-system.onrender.com";
+document.addEventListener("DOMContentLoaded", () => {
 
-// Load students on page load
-window.onload = getStudents;
+  const form = document.getElementById("studentForm");
 
-function addStudent() {
-    const student = {
-        name: document.getElementById("name").value,
-        email: document.getElementById("email").value,
-        course: document.getElementById("course").value
-    };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-    fetch(API, {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    try {
+      const response = await fetch("https://new-student-management-system.onrender.com/students", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+          "Content-Type": "application/json"
         },
-        body: JSON.stringify(student)
-    })
-    .then(() => {
-        getStudents();
-    });
-}
+        body: JSON.stringify({
+          name: name,
+          email: email
+        })
+      });
 
-function getStudents() {
-    fetch(API)
-    .then(res => res.json())
-    .then(data => {
-        let table = "";
-        data.forEach(s => {
-            table += `
-                <tr>
-                    <td>${s.id}</td>
-                    <td>${s.name}</td>
-                    <td>${s.email}</td>
-                    <td>${s.course}</td>
-                    <td>
-                        <button onclick="deleteStudent(${s.id})">Delete</button>
-                    </td>
-                </tr>
-            `;
-        });
-        document.getElementById("studentTable").innerHTML = table;
-    });
-}
+      if (!response.ok) {
+        throw new Error("Server error: " + response.status);
+      }
 
-function deleteStudent(id) {
-    fetch(API + "/" + id, {
-        method: "DELETE"
-    })
-    .then(() => getStudents());
-}
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+
+      console.log("Success:", data);
+
+      form.reset();
+      alert("Student added successfully ✅");
+
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Something went wrong ❌");
+    }
+  });
+
+});
