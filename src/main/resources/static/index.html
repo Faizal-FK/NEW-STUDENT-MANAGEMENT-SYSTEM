@@ -6,7 +6,7 @@
 </head>
 <body>
 
-  <h2>Add Student</h2>
+  <h2>Add / Update Student</h2>
 
   <form id="studentForm">
     <input type="text" id="name" placeholder="Enter Name" required />
@@ -16,8 +16,99 @@
     <button type="submit">Submit</button>
   </form>
 
-  <!-- JS link -->
-  <script src="script.js"></script>
+  <h3>Student List</h3>
+  <ul id="studentList"></ul>
+
+  <script>
+    const API = "https://new-student-management-system.onrender.com/students";
+    let currentId = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStudents();
+
+      const form = document.getElementById("studentForm");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+
+        try {
+          if (currentId) {
+            // UPDATE
+            await fetch(`${API}/${currentId}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ name, email })
+            });
+            currentId = null;
+          } else {
+            // CREATE
+            await fetch(API, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ name, email })
+            });
+          }
+
+          form.reset();
+          loadStudents();
+
+        } catch (err) {
+          console.error(err);
+          alert("Error ❌");
+        }
+      });
+    });
+
+    // READ
+    async function loadStudents() {
+      try {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const list = document.getElementById("studentList");
+        list.innerHTML = "";
+
+        data.forEach(student => {
+          const li = document.createElement("li");
+
+          li.innerHTML = `
+            ${student.name} - ${student.email}
+            <button onclick="editStudent(${student.id}, '${student.name}', '${student.email}')">Edit</button>
+            <button onclick="deleteStudent(${student.id})">Delete</button>
+          `;
+
+          list.appendChild(li);
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // DELETE
+    async function deleteStudent(id) {
+      await fetch(`${API}/${id}`, {
+        method: "DELETE"
+      });
+
+      loadStudents();
+    }
+
+    // EDIT
+    function editStudent(id, name, email) {
+      document.getElementById("name").value = name;
+      document.getElementById("email").value = email;
+
+      currentId = id;
+    }
+  </script>
 
 </body>
 </html>
